@@ -1,0 +1,112 @@
+modules:
+  jira:globalPage:
+    - key: release-receipts-page
+      resource: main
+      render: native
+      resolver:
+        function: resolver
+      title: Release Receipts
+      icon: resource:assets;icon.svg
+  jira:issuePanel:
+    - key: release-receipts-panel
+      resource: panel
+      render: native
+      resolver:
+        function: resolver
+      title: Release Receipts
+      icon: resource:assets;icon.svg
+  trigger:
+    - key: version-released
+      function: on-released
+      events:
+        - avi:jira:released:version
+  rovo:agent:
+    - key: release-receipts-agent
+      name: Release Receipts
+      description: Finds the customers waiting on a Jira release and drafts the replies that tell them their fix shipped.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Which customers are waiting on the latest release?
+        - Draft the release receipts for the latest release
+        - Has the customer on this request been told their fix shipped?
+      actions:
+        - list-releases
+        - get-waiting-customers
+        - get-request-receipt
+  action:
+    - key: list-releases
+      name: List releases
+      function: act-releases
+      actionVerb: GET
+      description: Lists the releases (fix versions) of a Jira project, newest first, with how many customers each one can notify.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Key of the Jira project that owns the releases, for example SHOP. Leave empty to use the project set up in Release Receipts.
+    - key: get-waiting-customers
+      name: Get waiting customers
+      function: act-waiting
+      actionVerb: GET
+      description: For one release, lists every customer request linked to its fixes, whether the customer can be told now, which fixes are still pending, and the drafted reply.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release name (for example 4.2.0) or its version id.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Key of the Jira project that owns the release. Leave empty to use the project set up in Release Receipts.
+    - key: get-request-receipt
+      name: Get request receipt
+      function: act-receipt
+      actionVerb: GET
+      description: Tells whether the customer on a service request was already told that their fix shipped, when, by whom and in which release.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: Key of the customer request, for example HELP-12.
+  webtrigger:
+    - key: live-check
+      function: live-check-fn
+  function:
+    - key: resolver
+      handler: index.resolver
+    - key: on-released
+      handler: index.onVersionReleased
+    - key: act-releases
+      handler: index.actionListReleases
+    - key: act-waiting
+      handler: index.actionGetWaitingCustomers
+    - key: act-receipt
+      handler: index.actionGetRequestReceipt
+    - key: live-check-fn
+      handler: index.liveCheck
+resources:
+  - key: main
+    path: src/frontend/main.tsx
+  - key: panel
+    path: src/frontend/panel.tsx
+  - key: assets
+    path: assets
+  - key: agent-prompt
+    path: src/agent
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-project
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - storage:app
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Hank's one terminal step (HANK-308). Copy the Atlassian API token first.
+# 1. Logs the Forge CLI in with the token on the clipboard (kept in the macOS
+#    Keychain by the Forge CLI; nothing is printed or written to disk).
+# 2. Registers the app under your account. The Forge CLI shows the Atlassian
+#    Developer Terms: read and accept them yourself.
+# 3. Provisions the free Rovo demo site the app is tested on.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export FORGE_DISABLE_ANALYTICS=1
+read -r -p "Your Atlassian account email: " EMAIL
+TOKEN="$(pbpaste | tr -d '[:space:]')"
+if [ ${#TOKEN} -lt 20 ]; then echo "The clipboard does not hold an API token. Copy it again and rerun." >&2; exit 1; fi
+fnm exec --using=24 npx forge settings set usage-analytics false >/dev/null 2>&1 || true
+printf '%s' "$TOKEN" | fnm exec --using=24 npx forge login -u "$EMAIL" --read-token --non-interactive
+printf '' | pbcopy
+fnm exec --using=24 npx forge whoami
+if grep -q 'app/00000000-0000-0000-0000-000000000000' manifest.yml; then
+  echo
+  echo "Next: the Forge CLI asks you to pick or create a Developer Space and to accept the"
+  echo "Atlassian Developer Terms. Read them and answer yourself."
+  fnm exec --using=24 npx forge register release-receipts
+else
+  echo "The app is already registered."
+fi
+echo
+echo "Next: the Forge CLI creates your free demo site (Jira, Service Management, Confluence"
+echo "and Rovo, like the judges' sites). Accept anything it shows, if you agree."
+fnm exec --using=24 npx forge site provision
+echo "Done. The clipboard is cleared. You can close this window and tap Done."
