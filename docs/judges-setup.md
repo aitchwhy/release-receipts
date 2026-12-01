@@ -10,7 +10,7 @@ You need a site with Jira and Jira Service Management, and site admin rights to 
 6. **Release it.** Click **Release 4.2.0 now** (or release it in Jira under Releases). Three customers turn **Ready to tell**, each with a drafted reply. The password reset request stays **Waiting on another fix**, because one of its two fixes ships only in 4.3.0.
 7. **Release event.** Open one of the ready requests: it has an internal note from Release Receipts, left by the release event (customers cannot see it).
 8. **Send a reply.** Back in Release Receipts, edit a draft if you like and click **Send reply**. The request now shows a customer-visible comment, is resolved, and moves to **Told**. Its issue panel ("Release Receipts") shows the receipt. Send cannot be repeated.
-9. **Already fixed?** Open the sample request "Order history is hard to read at night". It has no linked fix, so its Release Receipts panel suggests the dark mode work item planned for 4.2.0. Click **Link this fix**.
+9. **Already fixed?** Open the sample request "Order history is hard to read at night". It has no linked fix, so its Release Receipts panel suggests the dark mode work item that just shipped in 4.2.0. Click **Link this fix**: the request now appears in 4.2.0 as ready to tell.
 10. **Ask Rovo.** Open Rovo chat, pick the **Release Receipts** agent and ask: "Which customers are waiting on 4.2.0?" or "Draft the release receipts for 4.2.0".
 11. **Your own data.** Link any customer request to a bug with the "Relates" link, put the bug in a release, and release it. The request shows up in that release.
 
