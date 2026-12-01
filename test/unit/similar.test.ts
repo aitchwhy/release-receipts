@@ -31,6 +31,7 @@ describe("rankSimilar", () => {
 		expect(top(2)).toBe("vat"); // "Wrong VAT on our November invoice"
 		expect(["reset-mail", "reset-token"]).toContain(top(3)); // password reset
 		expect(top(0)).toBe("checkout"); // bulk order checkout error
+		expect(top(4)).toBe("dark-mode"); // the unlinked sample request
 	});
 
 	it("explains a match with the shared words", () => {

@@ -92,7 +92,7 @@ export const SAMPLE_REQUESTS: RequestSpec[] = [
 	},
 	{
 		summary: "Order history is hard to read at night",
-		description: "Feature idea, not linked to the release.",
+		description: "The order history page is very bright late in the evening. A darker version would help.",
 		fixes: [],
 	},
 ];
