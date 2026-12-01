@@ -7,6 +7,7 @@ import {
 	getRelease,
 	listReleases,
 	loadReleasePlan,
+	issuesByKey,
 	searchAll,
 	sendReceipt,
 } from "./core/service";
@@ -172,12 +173,7 @@ resolver.define("getIssueView", async ({ context }) => {
 	const linked = (issue.fields.issuelinks ?? [])
 		.map((l) => (l.inwardIssue ?? l.outwardIssue)?.key)
 		.filter((k): k is string => !!k);
-	const others = linked.length
-		? await searchAll(
-				client,
-				`key in (${linked.map((k) => `"${k}"`).join(",")})`,
-			)
-		: [];
+	const others = linked.length ? await issuesByKey(client, linked) : [];
 
 	if (isRequest) {
 		const receipt = await getReceipt(client, issueKey);
@@ -296,14 +292,12 @@ export async function actionListReleases(payload: ActionPayload) {
 	if (!key)
 		return "Release Receipts is not set up yet. Open Apps > Release Receipts and pick the projects first.";
 	const releases = await listReleases(client, key);
-	return releases
-		.slice(0, 20)
-		.map((r) => ({
-			id: r.id,
-			name: r.name,
-			released: r.released,
-			releaseDate: r.releaseDate ?? null,
-		}));
+	return releases.slice(0, 20).map((r) => ({
+		id: r.id,
+		name: r.name,
+		released: r.released,
+		releaseDate: r.releaseDate ?? null,
+	}));
 }
 
 export async function actionGetWaitingCustomers(payload: ActionPayload) {
@@ -370,7 +364,8 @@ export async function actionGetRequestReceipt(payload: ActionPayload) {
 }
 
 export async function actionFindLikelyFixes(payload: ActionPayload) {
-	if (!payload.requestKey) return "Which request? Give its key, for example HELP-12.";
+	if (!payload.requestKey)
+		return "Which request? Give its key, for example HELP-12.";
 	const devProjectKey = payload.projectKey || (await getConfig()).devProjectKey;
 	if (!devProjectKey)
 		return "Release Receipts is not set up yet. Open Apps > Release Receipts and pick the projects first.";
@@ -381,8 +376,16 @@ export async function actionFindLikelyFixes(payload: ActionPayload) {
 		5,
 	);
 	return suggestions.length
-		? { requestKey: payload.requestKey, suggestions, note: "Matches are by shared words; a person should confirm before linking." }
-		: { requestKey: payload.requestKey, suggestions: [], note: "No work item with a release looks like this request." };
+		? {
+				requestKey: payload.requestKey,
+				suggestions,
+				note: "Matches are by shared words; a person should confirm before linking.",
+			}
+		: {
+				requestKey: payload.requestKey,
+				suggestions: [],
+				note: "No work item with a release looks like this request.",
+			};
 }
 
 // ---------------------------------------------------------------- live check (tests only)
@@ -458,7 +461,11 @@ export async function liveCheck(req: WebtriggerRequest) {
 			case "suggest":
 				return json(
 					200,
-					await suggestFixes(client, String(input.requestKey), String(input.devProjectKey)),
+					await suggestFixes(
+						client,
+						String(input.requestKey),
+						String(input.devProjectKey),
+					),
 				);
 			case "projects": {
 				const res = await call<{ values: unknown[] }>(

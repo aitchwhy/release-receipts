@@ -195,43 +195,47 @@ async function createRequest(
 	summary: string,
 	description: string,
 ): Promise<string> {
-	const desks = await call<{ values: { id: string; projectKey: string }[] }>(
-		client,
-		"GET",
-		"/rest/servicedeskapi/servicedesk?limit=100",
-	);
-	const desk = desks.values.find((d) => d.projectKey === serviceProjectKey);
-	if (desk) {
-		const types = await call<{ values: { id: string; name: string }[] }>(
+	try {
+		const desks = await call<{ values: { id: string; projectKey: string }[] }>(
 			client,
 			"GET",
-			`/rest/servicedeskapi/servicedesk/${desk.id}/requesttype?limit=50`,
+			"/rest/servicedeskapi/servicedesk?limit=100",
 		);
-		for (const t of types.values) {
-			const fields = await call<{
-				requestTypeFields: { fieldId: string; required: boolean }[];
-			}>(
+		const desk = desks.values.find((d) => d.projectKey === serviceProjectKey);
+		if (desk) {
+			const types = await call<{ values: { id: string; name: string }[] }>(
 				client,
 				"GET",
-				`/rest/servicedeskapi/servicedesk/${desk.id}/requesttype/${t.id}/field`,
+				`/rest/servicedeskapi/servicedesk/${desk.id}/requesttype?limit=50`,
 			);
-			const required = fields.requestTypeFields
-				.filter((f) => f.required)
-				.map((f) => f.fieldId);
-			if (required.every((f) => f === "summary" || f === "description")) {
-				const res = await call<{ issueKey: string }>(
+			for (const t of types.values) {
+				const fields = await call<{
+					requestTypeFields: { fieldId: string; required: boolean }[];
+				}>(
 					client,
-					"POST",
-					"/rest/servicedeskapi/request",
-					{
-						serviceDeskId: desk.id,
-						requestTypeId: t.id,
-						requestFieldValues: { summary, description },
-					},
+					"GET",
+					`/rest/servicedeskapi/servicedesk/${desk.id}/requesttype/${t.id}/field`,
 				);
-				return res.issueKey;
+				const required = fields.requestTypeFields
+					.filter((f) => f.required)
+					.map((f) => f.fieldId);
+				if (required.every((f) => f === "summary" || f === "description")) {
+					const res = await call<{ issueKey: string }>(
+						client,
+						"POST",
+						"/rest/servicedeskapi/request",
+						{
+							serviceDeskId: desk.id,
+							requestTypeId: t.id,
+							requestFieldValues: { summary, description },
+						},
+					);
+					return res.issueKey;
+				}
 			}
 		}
+	} catch {
+		// The portal API can refuse (for example when acting as the app); a plain issue in the service project still works.
 	}
 	const typeId = await issueTypeFor(client, serviceProjectKey, [
 		"Submit a request or incident",

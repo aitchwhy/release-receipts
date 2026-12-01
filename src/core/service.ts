@@ -34,7 +34,7 @@ interface RawLinkedIssue {
 	key: string;
 }
 
-interface RawIssue {
+export interface RawIssue {
 	key: string;
 	fields: {
 		summary?: string;
@@ -108,19 +108,25 @@ export async function searchAll(
 	return out;
 }
 
-async function issuesByKey(
+/**
+ * Fetch issues by key with Jira's bulk fetch, which skips keys the user cannot
+ * see (or that were deleted) instead of failing the whole request like JQL.
+ */
+export async function issuesByKey(
 	client: JiraClient,
 	keys: string[],
+	fields: string[] = FIELDS,
 ): Promise<RawIssue[]> {
 	const out: RawIssue[] = [];
-	for (let i = 0; i < keys.length; i += 50) {
-		const chunk = keys.slice(i, i + 50);
-		out.push(
-			...(await searchAll(
-				client,
-				`key in (${chunk.map((k) => `"${k}"`).join(",")})`,
-			)),
+	for (let i = 0; i < keys.length; i += 100) {
+		const chunk = keys.slice(i, i + 100);
+		const res = await call<{ issues: RawIssue[] }>(
+			client,
+			"POST",
+			"/rest/api/3/issue/bulkfetch",
+			{ issueIdsOrKeys: chunk, fields },
 		);
+		out.push(...res.issues);
 	}
 	return out;
 }
