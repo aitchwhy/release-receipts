@@ -16,8 +16,8 @@ Apps for Business Teams (support teams).
 
 ## Bonus prizes
 
-* Best Agents (Rovo agent `rovo:agent` with three reusable `action` modules)
-* Best app with Atlassian MCP (`rovo:mcp` exposing the same three actions)
+* Best Agents (Rovo agent `rovo:agent` with four reusable `action` modules)
+* Best app with Atlassian MCP (`rovo:mcp` exposing the same four actions)
 
 ## Links
 
@@ -44,7 +44,8 @@ Release Receipts sits between a Jira project where developers ship and a Jira Se
 * **Approve and send.** The agent edits the draft if they want and clicks Send. The reply goes out as a customer-visible comment, the request can be resolved in the same click, and a receipt is stamped on the request. A request is never told twice, even if two agents click at once.
 * **Release event.** The moment a version is released in Jira, each request that just became ready gets an internal note ("every fix this customer waits on has shipped; a reply is drafted"), so it surfaces in the agent's queue without anyone opening a report.
 * **Issue panel.** On a customer request: which linked fixes shipped, which are planned for which release, and whether the customer was told. On a bug: how many customers wait on it and which of them were told.
-* **Rovo agent.** Ask "Which customers are waiting on 4.2.0?" or "Draft the release receipts for the latest release". The agent reads the same plan through reusable actions and drafts replies, but sending stays a human decision.
+* **Already fixed?** On a customer request with no linked fix, the panel suggests work items that look like the same problem and already shipped or are planned in a release, with the words they share. One click links them, and that customer joins the release's receipts.
+* **Rovo agent.** Ask "Which customers are waiting on 4.2.0?" or "Draft the release receipts for the latest release". The agent reads the same plan through four reusable actions (list releases, waiting customers, a request's receipt, likely fixes) and drafts replies, but sending stays a human decision.
 * **MCP.** The same actions are exposed through the Atlassian MCP server, so a team's own AI assistant can ask which customers a release can notify.
 * **Sample data.** One button creates a realistic release, five fixes, five customer requests and their links in projects you choose, so you can try the whole loop on a fresh site in two minutes.
 
@@ -53,7 +54,8 @@ Release Receipts sits between a Jira project where developers ship and a Jira Se
 * Forge app on Node.js 24, TypeScript throughout, UI Kit for the page and the issue panel, so it looks and behaves like Jira.
 * Jira and Jira Service Management REST APIs: enhanced JQL search, versions, issue links, customer-visible comments (`sd.public.comment`), transitions, and issue properties to hold the receipts.
 * Product event trigger on `avi:jira:released:version`.
-* Rovo: `rovo:agent` with three `action` modules (`GET` verbs), the same actions exposed via `rovo:mcp`.
+* Rovo: `rovo:agent` with four `action` modules (`GET` verbs), the same actions exposed via `rovo:mcp`.
+* "Already fixed?" matching is plain TF-IDF over word stems, so it is fast, free, explainable and works on any site without an AI service.
 * Forge storage for team settings (projects, reply template).
 * The planning logic is one pure function, tested on its own. Everything that touches Jira runs through one small client that is backed by Forge's `requestJira` in production and drives the deployed app on a real Atlassian site in the end-to-end tests: create sample data, hold replies while unreleased, release the version, wait for the real release event to leave its notes, send a reply, and prove a second send is refused.
 
@@ -76,7 +78,6 @@ Release Receipts sits between a Jira project where developers ship and a Jira Se
 
 ### What's next for Release Receipts
 
-* An "already fixed?" hint on new requests that look like a bug shipped in a recent release.
 * Per-customer-organization digests ("three of your reported issues shipped this month").
 * Marketplace listing.
 
@@ -84,7 +85,7 @@ Release Receipts sits between a Jira project where developers ship and a Jira Se
 
 * Built entirely on Forge (manifest, UI Kit modules, functions, product event trigger, storage).
 * Integrates Jira and Jira Service Management: `jira:globalPage`, `jira:issuePanel`, the `avi:jira:released:version` event, the Jira and JSM REST APIs.
-* Rovo: `rovo:agent` with three reusable `action` modules, and `rovo:mcp` exposing them as MCP tools.
+* Rovo: `rovo:agent` with four reusable `action` modules, and `rovo:mcp` exposing them as MCP tools.
 
 ## Testing instructions for judges
 
