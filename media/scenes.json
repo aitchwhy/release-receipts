@@ -1,0 +1,52 @@
+[
+  {
+    "id": "scene-01",
+    "screen": "Title card: \"Release Receipts. When a fix ships, tell every customer who reported it.\"",
+    "narration": "A customer reports a bug. Support links it to engineering and says \"we're on it\". Weeks later the fix ships. And the customer never hears about it."
+  },
+  {
+    "id": "scene-02",
+    "screen": "Jira: a bug with two linked customer requests; the JSM queue with an old, waiting request.",
+    "narration": "The context is already in Jira. The release knows which bugs it fixed. The bugs are linked to the requests that reported them. Nobody connects the two when it matters: the moment the release ships."
+  },
+  {
+    "id": "scene-03",
+    "screen": "Text: \"For support teams on Jira Service Management.\"",
+    "narration": "Release Receipts is for support teams who work next to a Jira project where developers ship fixes."
+  },
+  {
+    "id": "scene-04",
+    "screen": "Apps > Release Receipts, Settings: pick the two projects, click Load sample data, success message.",
+    "narration": "Setup takes one screen. Pick where fixes ship and where customers report problems. For this demo, one click creates a release, five fixes and five customer requests."
+  },
+  {
+    "id": "scene-05",
+    "screen": "Releases tab, 4.2.0 unreleased: four customers, all Waiting; warning banner.",
+    "narration": "Release 4.2.0 is not out yet, so every customer is on hold. Nobody gets told \"fixed\" before the fix is live."
+  },
+  {
+    "id": "scene-06",
+    "screen": "Click \"Release 4.2.0 now\". Counts change: 3 ready, 1 waiting. Zoom on the waiting card: one fix shipped, one planned for 4.3.0.",
+    "narration": "Release it, and three customers are ready to tell. The fourth reported a problem with two causes. One fix shipped, the other lands in 4.3.0, so Release Receipts holds that reply. Telling them \"fixed\" now would be half true."
+  },
+  {
+    "id": "scene-07",
+    "screen": "Open a ready request in JSM: internal note from Release Receipts.",
+    "narration": "The release event also leaves an internal note on each request that just became ready, so it shows up in the agent's queue. Customers never see that note."
+  },
+  {
+    "id": "scene-08",
+    "screen": "Back in the app: edit one line of a draft, click Send reply; card moves to Told. Open the request: customer-visible comment, status Resolved, issue panel shows the receipt.",
+    "narration": "Each reply is drafted from the team's template: the customer's name, their problem, the release, the date and what changed. The agent edits it if they want and sends. The request is resolved and stamped with a receipt, so nobody tells this customer twice."
+  },
+  {
+    "id": "scene-09",
+    "screen": "Rovo chat with the Release Receipts agent: \"Which customers are waiting on 4.2.0?\" then \"Draft the receipts\".",
+    "narration": "The same plan is available in Rovo. Ask which customers are waiting on a release, or have it draft the replies. Sending stays a human decision. The same actions are exposed to MCP clients."
+  },
+  {
+    "id": "scene-10",
+    "screen": "End card: \"Release Receipts. Built on Forge for Jira, Jira Service Management and Rovo.\"",
+    "narration": "Every fix that ships, every customer told. Release Receipts."
+  }
+]
