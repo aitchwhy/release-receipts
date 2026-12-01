@@ -1,7 +1,7 @@
 [
   {
     "id": "scene-01",
-    "screen": "Title card: \"Release Receipts. When a fix ships, tell every customer who reported it.\"",
+    "screen": "Title card: \"Release Receipts. When a fix ships, draft a reply to every customer who reported it.\"",
     "narration": "A customer reports a bug. Support links it to engineering and says \"we're on it\". Weeks later the fix ships. Unless someone in support checks the release, the customer never hears about it."
   },
   {
@@ -17,11 +17,11 @@
   {
     "id": "scene-04",
     "screen": "Apps > Release Receipts, Settings: pick the two projects, click Load sample data, success message.",
-    "narration": "Setup takes one screen. Pick where fixes ship and where customers report problems. For this demo, one click creates a release, five fixes and five customer requests."
+    "narration": "Setup takes one screen. Pick where fixes ship and where customers report problems. For this demo, one click creates two releases, five work items and five customer requests."
   },
   {
     "id": "scene-05",
-    "screen": "Releases tab, 4.2.0 unreleased: four customers, all Waiting; warning banner.",
+    "screen": "Releases tab, 4.2.0 unreleased: four customers, all Waiting for this release; warning banner.",
     "narration": "Release 4.2.0 is not out yet, so every reply is on hold. Nobody gets told \"fixed\" before the fix is live."
   },
   {
@@ -47,6 +47,6 @@
   {
     "id": "scene-10",
     "screen": "End card: \"Release Receipts. Built on Forge for Jira, Jira Service Management and Rovo.\"",
-    "narration": "Every fix that ships, every customer told. Release Receipts."
+    "narration": "When a fix ships, the customers who reported it hear about it. Release Receipts."
   }
 ]
