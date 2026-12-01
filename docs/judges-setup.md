@@ -1,0 +1,16 @@
+# Testing Release Receipts (about 5 minutes)
+
+You need a site with Jira and Jira Service Management, and site admin rights to install. The Codegeist demo sites have both.
+
+1. **Install.** Open the installation link, choose your site, choose Jira, and approve the permissions.
+2. **Pick or create two projects.** You need one Jira project where fixes ship (any software or business project) and one Jira Service Management project (any template). If your site has none, create them first: Projects > Create project.
+3. **Open the app.** In Jira, open **Apps > Release Receipts**. The Settings tab opens on first use.
+4. **Load the sample data.** Choose the two projects and click **Load sample data into these projects**. It creates two releases (4.2.0 and 4.3.0, or a suffixed name if those exist), five work items and five customer requests linked to them. It takes about 20 seconds.
+5. **See the hold.** Open the **Releases** tab and pick 4.2.0. It is not released yet, so all four customers are "Waiting".
+6. **Release it.** Click **Release 4.2.0 now** (or release it in Jira under Releases). Three customers turn **Ready to tell**, each with a drafted reply. The password reset request stays **Waiting on another fix**, because one of its two fixes ships only in 4.3.0.
+7. **Release event.** Open one of the ready requests: it has an internal note from Release Receipts, left by the release event (customers cannot see it).
+8. **Send a reply.** Back in Release Receipts, edit a draft if you like and click **Send reply**. The request now shows a customer-visible comment, is resolved, and moves to **Told**. Its issue panel ("Release Receipts") shows the receipt. Send cannot be repeated.
+9. **Ask Rovo.** Open Rovo chat, pick the **Release Receipts** agent and ask: "Which customers are waiting on 4.2.0?" or "Draft the release receipts for 4.2.0".
+10. **Your own data.** Link any customer request to a bug with the "Relates" link, put the bug in a release, and release it. The request shows up in that release.
+
+MCP: if your site admin has turned on the Atlassian MCP server for Forge apps, the same three tools are available to MCP clients as "Release Receipts".

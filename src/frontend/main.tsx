@@ -517,6 +517,8 @@ function App() {
 	const [setup, setSetup] = useState<Setup>();
 	const [error, setError] = useState<string>();
 	const [tab, setTab] = useState(0);
+	// Bumped on every save or sample load, so the Releases tab reloads its data.
+	const [epoch, setEpoch] = useState(0);
 
 	useEffect(() => {
 		call<Setup>("getSetup")
@@ -550,7 +552,7 @@ function App() {
 					<Box xcss={xcss({ paddingTop: "space.200", width: "100%" })}>
 						{ready ? (
 							<ReleaseView
-								key={`${setup.config.devProjectKey}`}
+								key={`${setup.config.devProjectKey}-${epoch}`}
 								setup={setup}
 							/>
 						) : (
@@ -567,6 +569,7 @@ function App() {
 							setup={setup}
 							onSaved={(config) => {
 								setSetup({ ...setup, config });
+								setEpoch((n) => n + 1);
 							}}
 						/>
 					</Box>
