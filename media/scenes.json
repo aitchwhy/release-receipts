@@ -2,12 +2,12 @@
   {
     "id": "scene-01",
     "screen": "Title card: \"Release Receipts. When a fix ships, tell every customer who reported it.\"",
-    "narration": "A customer reports a bug. Support links it to engineering and says \"we're on it\". Weeks later the fix ships. And the customer never hears about it."
+    "narration": "A customer reports a bug. Support links it to engineering and says \"we're on it\". Weeks later the fix ships. Unless someone in support checks the release, the customer never hears about it."
   },
   {
     "id": "scene-02",
     "screen": "Jira: a bug with two linked customer requests; the JSM queue with an old, waiting request.",
-    "narration": "The context is already in Jira. The release knows which bugs it fixed. The bugs are linked to the requests that reported them. Nobody connects the two when it matters: the moment the release ships."
+    "narration": "The context is already in Jira. The release knows which bugs it fixed. The bugs are linked to the requests that reported them. What is missing is the reply at the moment the release ships: one a person approves, held while any fix is still pending, and recorded so nobody is told twice."
   },
   {
     "id": "scene-03",
@@ -22,7 +22,7 @@
   {
     "id": "scene-05",
     "screen": "Releases tab, 4.2.0 unreleased: four customers, all Waiting; warning banner.",
-    "narration": "Release 4.2.0 is not out yet, so every customer is on hold. Nobody gets told \"fixed\" before the fix is live."
+    "narration": "Release 4.2.0 is not out yet, so every reply is on hold. Nobody gets told \"fixed\" before the fix is live."
   },
   {
     "id": "scene-06",
@@ -32,17 +32,17 @@
   {
     "id": "scene-07",
     "screen": "Open a ready request in JSM: internal note from Release Receipts.",
-    "narration": "The release event also leaves an internal note on each request that just became ready, so it shows up in the agent's queue. Customers never see that note."
+    "narration": "The release event also leaves an internal note on each request that just became ready, so the agent sees it on the request. Customers never see that note."
   },
   {
     "id": "scene-08",
     "screen": "Back in the app: edit one line of a draft, click Send reply; card moves to Told. Open the request: customer-visible comment, status Resolved, issue panel shows the receipt.",
-    "narration": "Each reply is drafted from the team's template: the customer's name, their problem, the release, the date and what changed. The agent edits it if they want and sends. The request is resolved and stamped with a receipt, so nobody tells this customer twice."
+    "narration": "Each reply is drafted from the team's template: the customer's name, their problem, the release, the date and what changed. The agent edits it if they want and sends. The request is resolved and stamped with a receipt, and a request already told is not told again."
   },
   {
     "id": "scene-09",
     "screen": "Rovo chat with the Release Receipts agent: \"Which customers are waiting on 4.2.0?\" then \"Draft the receipts\".",
-    "narration": "The same plan is available in Rovo. Ask which customers are waiting on a release, or have it draft the replies. Sending stays a human decision. The same actions are exposed to MCP clients."
+    "narration": "The same plan is available in Rovo. Ask which customers are waiting on a release, or have it draft the replies. Sending stays a human decision. The same actions are available to MCP clients too."
   },
   {
     "id": "scene-10",
