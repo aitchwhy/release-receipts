@@ -2,13 +2,15 @@
 
 Every field of the Codegeist 2026 form, ready to paste. Fill the bracketed links once they exist.
 
+**Verify before submitting (not pasted):** a passing `pnpm test:live` run; then by hand on the demo site: Send from the UI as a user (customer-visible comment, resolve in the same click), Link this fix joining the release, the Rovo agent answering the two starter questions, an MCP client listing the tools (MCP bonus only), and timing the sample load and the judge walkthrough. Update the timings below with the measured numbers and remove any claim that fails.
+
 ## Project name
 
 Release Receipts
 
 ## Elevator pitch (tagline)
 
-When a fix ships, tell every customer who reported it. Nobody is told "fixed" until all of their fixes are out.
+When a fix ships, draft a reply to every customer who reported it. Nobody is told "fixed" until all of their fixes are out.
 
 ## Category
 
@@ -29,52 +31,52 @@ Apps for Business Teams (support teams).
 
 ### Inspiration
 
-A customer reports a bug. Support links the request to the engineering ticket and tells the customer "we're on it". Weeks later the fix ships in a Jira release. Then nothing happens. Engineering moved on, the release notes went to a page nobody reads, and the support agent finds out only when the same customer writes in again, angrier.
+Picture a customer who reports a bug. Support links the request to the engineering ticket and says "we're on it". Weeks later the fix ships in a Jira release. Engineering has moved on, and unless someone on the support team checks the release, the customer never hears. They find out when they try again, or they write in again.
 
-The context to close that loop already sits in Jira: the release knows which bugs it fixed, and the bugs are linked to the requests that reported them. Nobody connects the two at the moment it matters.
+Jira already holds what is needed to close that loop: the release knows which bugs it fixed, and the bugs are linked to the requests that reported them. A Jira Automation rule can comment on linked issues when a version is released. It does not check whether the customer is still waiting on a second fix, it does not let a support agent read and edit the reply before the customer sees it, and it keeps no record of who was told. Release Receipts does those three things.
 
 ### What it does
 
 Release Receipts sits between a Jira project where developers ship and a Jira Service Management project where customers report problems.
 
-* **Release view.** Pick a release and see every customer waiting on it, sorted into three states:
-  * **Ready to tell:** every fix this customer waits on has shipped. A reply is drafted from your team's template: the customer's name, what they reported, the release, the date and what changed.
-  * **Waiting on another fix:** the request is linked to two bugs and only one has shipped. Release Receipts holds the reply, so nobody is told "fixed" while half of their problem is still open, and shows which fix and which release it waits on.
-  * **Told:** the reply went out. When, by whom, in which release.
-* **Approve and send.** The agent edits the draft if they want and clicks Send. The reply goes out as a customer-visible comment, the request can be resolved in the same click, and a receipt is stamped on the request. A request is never told twice, even if two agents click at once.
-* **Release event.** The moment a version is released in Jira, each request that just became ready gets an internal note ("every fix this customer waits on has shipped; a reply is drafted"), so it surfaces in the agent's queue without anyone opening a report.
-* **Issue panel.** On a customer request: which linked fixes shipped, which are planned for which release, and whether the customer was told. On a bug: how many customers wait on it and which of them were told.
-* **Already fixed?** On a customer request with no linked fix, the panel suggests work items that look like the same problem and already shipped or are planned in a release, with the words they share. One click links them, and that customer joins the release's receipts.
-* **Rovo agent.** Ask "Which customers are waiting on 4.2.0?" or "Draft the release receipts for the latest release". The agent reads the same plan through four reusable actions (list releases, waiting customers, a request's receipt, likely fixes) and drafts replies, but sending stays a human decision.
-* **MCP.** The same actions are exposed through the Atlassian MCP server, so a team's own AI assistant can ask which customers a release can notify.
-* **Sample data.** One button creates a realistic release, five fixes, five customer requests and their links in projects you choose, so you can try the whole loop on a fresh site in two minutes.
+* **Release view.** Pick a release and see every customer request linked to its fixes, in three states:
+  * **Ready to tell:** every fix this customer waits on has shipped. A reply is drafted from your team's template with the customer's first name, what they reported, the release, the date and what changed.
+  * **Waiting:** the release is not out yet, or the request is linked to two bugs and only one has shipped. The reply is held, and the card shows which fix it waits on and in which release.
+  * **Told:** the reply went out, with when, by whom and in which release.
+* **Approve and send.** The agent edits the draft if they want and clicks Send. The reply is posted as a customer-visible comment, the request can be resolved in the same click, and a receipt is stamped on the request. Each send checks that receipt first, so a request already told is not told again.
+* **Release event.** When a version is released in Jira, each request that just became ready gets an internal note ("every fix this customer waits on has shipped; a reply is drafted"), so the agent sees it on the request. Customers cannot see the note.
+* **Issue panel.** On a customer request: which linked fixes shipped, which are planned for which release, and whether the customer was told. On a bug: which customers wait on it and which of them were told.
+* **Already fixed?** On a customer request with no shipped fix, the panel suggests work items in a release that look like the same problem, with the words they share. One click links one, and the request joins that release.
+* **Rovo agent.** Ask "Which customers are waiting on 4.2.0?" or "Draft the release receipts for 4.2.0". The agent reads the same plan through four reusable actions (list releases, waiting customers, a request's receipt, likely fixes) and drafts replies. Sending stays with a person.
+* **MCP.** The same four actions are exposed through `rovo:mcp`. Where a site admin has turned on the Atlassian MCP server for Forge apps, a team's own AI assistant can use them.
+* **Sample data.** One button creates two releases (4.2.0 and 4.3.0), five work items and five customer requests with their links, in a Jira project and a Service Management project you pick. The whole loop can be tried in a few minutes.
 
 ### How we built it
 
-* Forge app on Node.js 24, TypeScript throughout, UI Kit for the page and the issue panel, so it looks and behaves like Jira.
-* Jira and Jira Service Management REST APIs: enhanced JQL search, versions, issue links, customer-visible comments (`sd.public.comment`), transitions, and issue properties to hold the receipts.
-* Product event trigger on `avi:jira:released:version`.
-* Rovo: `rovo:agent` with four `action` modules (`GET` verbs), the same actions exposed via `rovo:mcp`.
-* "Already fixed?" matching is plain TF-IDF over word stems, so it is fast, free, explainable and works on any site without an AI service.
+* Forge app on Node.js 24 in TypeScript, with UI Kit for the page and the issue panel so it looks like Jira.
+* Jira and Jira Service Management REST APIs: enhanced JQL search, bulk issue fetch, versions, issue links, customer-visible comments (the `sd.public.comment` property), transitions, and issue properties to hold the receipts.
+* A product event trigger on `avi:jira:released:version`.
+* Rovo: `rovo:agent` with four `action` modules (all `GET`), and the same actions in `rovo:mcp`.
 * Forge storage for team settings (projects, reply template).
-* The planning logic is one pure function, tested on its own. Everything that touches Jira runs through one small client that is backed by Forge's `requestJira` in production and drives the deployed app on a real Atlassian site in the end-to-end tests: create sample data, hold replies while unreleased, release the version, wait for the real release event to leave its notes, send a reply, and prove a second send is refused.
+* "Already fixed?" matching is TF-IDF over word stems: free, explainable, and it runs on any site without an AI service.
+* The planning logic is one pure function with its own unit tests. All Jira access goes through one small client backed by Forge's `requestJira`.
+* The end-to-end tests call a protected web trigger in the deployed app, which runs the same code inside Forge against a real Atlassian site: create the sample data, hold replies while unreleased, release the version, wait for the real release event to leave its notes, send a reply, and check that a second send is refused.
 
 ### Challenges we ran into
 
-* **Partial fixes.** A customer request can be linked to several bugs that ship in different releases. Telling that customer "fixed" after the first release is worse than saying nothing. The planner looks at every fix a request waits on, inside and outside the release, before it calls a request ready.
-* **Never twice.** Two agents can open the same release at once. Each send re-reads the receipt on the request before posting, and the receipt lives on the request itself, where every agent, the panel and the Rovo agent read it.
-* **Customer-visible from an app.** Service Management's customer comment endpoint and the platform comment endpoint behave differently for apps and users; the app posts through the platform API with the Service Management visibility property, which works both for the agent who approves a reply and for the app's own release-event notes.
+* **Partial fixes.** A request can be linked to several bugs that ship in different releases. Telling that customer "fixed" after the first one is wrong. The planner looks at every fix a request waits on, inside and outside the release, before it calls the request ready.
+* **Not twice.** Several agents may open the same release. The receipt lives on the request itself, where the page, the panel and the Rovo agent all read it, and every send checks it before posting.
+* **Customer-visible replies.** The app posts through the platform comment API with the Service Management visibility property, so the same call works for the agent who approves a reply and for the app's own internal notes.
 
 ### Accomplishments that we're proud of
 
-* The "waiting on another fix" state. It is the difference between a tool that spams customers and one a support lead can trust.
-* A judge, or a new team, can see the whole loop on a blank site in two minutes.
-* End-to-end tests that run against a real site and the real release event, not mocks.
+* The hold. A reply waits until every linked fix has shipped.
+* A judge or a new team can try the whole loop with the sample data in a few minutes.
+* End-to-end tests against a real site and the real release event.
 
 ### What we learned
 
-* Most of the context a support team needs already exists in Jira. The value is in acting on it at the right moment: the release event.
-* A drafted reply that a person approves gets used. An automatic email that nobody reviews gets turned off.
+* The useful moment is the release event. Acting then, with a reply a person approves, was the design bet.
 
 ### What's next for Release Receipts
 

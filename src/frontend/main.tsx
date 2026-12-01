@@ -94,7 +94,14 @@ function EntryCard({
 	const [resolve, setResolve] = useState(!entry.requestClosed);
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState<string>();
-	const label = STATE_LABEL[entry.state];
+	// Waiting because this release is not out yet, or because another fix is still pending elsewhere.
+	const waitsOnThisRelease = entry.pending.some((f) =>
+		f.fixVersions.some((v) => v.id === versionId),
+	);
+	const label =
+		entry.state === "waiting" && waitsOnThisRelease
+			? { text: "Waiting for this release", appearance: "moved" as const }
+			: STATE_LABEL[entry.state];
 
 	async function send() {
 		setSending(true);
@@ -195,8 +202,9 @@ function EntryCard({
 				)}
 				{entry.state === "waiting" && (
 					<SectionMessage appearance="information">
-						Holding the reply: telling this customer "fixed" now would be only
-						half true. It becomes ready when the last fix ships.
+						{waitsOnThisRelease
+							? "Holding the reply until this release is published."
+							: 'Holding the reply: one of this customer\'s fixes ships in a later release, so "fixed" would be only half true. It becomes ready when the last fix ships.'}
 					</SectionMessage>
 				)}
 				{entry.state === "notified" && entry.receipt && (
