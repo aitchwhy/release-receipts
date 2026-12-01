@@ -152,4 +152,13 @@ describe.skipIf(!configured)("release loop on the live site", () => {
 		});
 		expect(plan.counts).toEqual({ ready: 2, waiting: 1, notified: 1 });
 	}, 120_000);
+	it("suggests the shipped or planned fix for an unlinked request", async () => {
+		const suggestions = await op<{ key: string; shared: string[] }[]>({
+			op: "suggest",
+			requestKey: seed.requests[4],
+			devProjectKey: DEV,
+		});
+		expect(suggestions[0]?.key).toBe(seed.fixes[4]);
+		expect(suggestions[0].shared).toEqual(expect.arrayContaining(["order"]));
+	}, 60_000);
 });

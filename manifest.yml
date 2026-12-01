@@ -33,6 +33,7 @@ modules:
         - list-releases
         - get-waiting-customers
         - get-request-receipt
+        - find-likely-fixes
   action:
     - key: list-releases
       name: List releases
@@ -72,6 +73,17 @@ modules:
           type: string
           required: true
           description: Key of the customer request, for example HELP-12.
+    - key: find-likely-fixes
+      name: Find likely fixes
+      function: act-likely-fixes
+      actionVerb: GET
+      description: For a customer request with no linked fix, finds work items in the developers' project that look like the same problem and already shipped or are planned in a release, with the words they share.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: Key of the customer request, for example HELP-12.
   rovo:mcp:
     - key: release-receipts-mcp
       name: Release Receipts
@@ -79,6 +91,7 @@ modules:
         - list-releases
         - get-waiting-customers
         - get-request-receipt
+        - find-likely-fixes
   webtrigger:
     - key: live-check
       function: live-check-fn
@@ -93,6 +106,8 @@ modules:
       handler: index.actionGetWaitingCustomers
     - key: act-receipt
       handler: index.actionGetRequestReceipt
+    - key: act-likely-fixes
+      handler: index.actionFindLikelyFixes
     - key: live-check-fn
       handler: index.liveCheck
 resources:

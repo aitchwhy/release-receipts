@@ -8,9 +8,12 @@ import ForgeReconciler, {
 	Text,
 	Strong,
 	Inline,
+	LoadingButton,
+	Heading,
 } from "@forge/react";
 import { call } from "./api";
 import type { Receipt } from "../core/types";
+import type { FixSuggestion } from "../core/suggest";
 
 type View =
 	| { kind: "none" }
@@ -23,6 +26,7 @@ type View =
 				shippedIn?: string;
 				plannedFor?: string;
 			}[];
+			suggestions: FixSuggestion[];
 	  }
 	| {
 			kind: "fix";
@@ -36,7 +40,58 @@ type View =
 			}[];
 	  };
 
-function RequestView({ view }: { view: Extract<View, { kind: "request" }> }) {
+function Suggestions({
+	suggestions,
+	onLinked,
+}: {
+	suggestions: FixSuggestion[];
+	onLinked: () => void;
+}) {
+	const [busy, setBusy] = useState<string>();
+	const [error, setError] = useState<string>();
+	if (!suggestions.length) return null;
+	async function link(fixKey: string) {
+		setBusy(fixKey);
+		setError(undefined);
+		const res = await call<{ ok: boolean; error?: string }>("linkFix", { fixKey });
+		setBusy(undefined);
+		if (res.ok) onLinked();
+		else setError(res.error ?? "Could not link.");
+	}
+	return (
+		<Stack space="space.100">
+			<Heading size="xsmall">Already fixed?</Heading>
+			<Text>These work items look like the same problem and already have a release:</Text>
+			{suggestions.map((s) => (
+				<Inline key={s.key} space="space.100" alignBlock="center" shouldWrap>
+					<Lozenge appearance={s.shippedIn ? "success" : "moved"}>
+						{s.shippedIn ? `Shipped ${s.shippedIn}` : `Planned ${s.plannedFor ?? ""}`}
+					</Lozenge>
+					<Link href={`/browse/${s.key}`}>{s.key}</Link>
+					<Text>{s.summary}</Text>
+					<LoadingButton
+						appearance="subtle"
+						spacing="compact"
+						isLoading={busy === s.key}
+						onClick={() => link(s.key)}
+					>
+						Link this fix
+					</LoadingButton>
+				</Inline>
+			))}
+			<Text>Matched on: {[...new Set(suggestions.flatMap((s) => s.shared))].slice(0, 6).join(", ")}</Text>
+			{error && <SectionMessage appearance="error">{error}</SectionMessage>}
+		</Stack>
+	);
+}
+
+function RequestView({
+	view,
+	reload,
+}: {
+	view: Extract<View, { kind: "request" }>;
+	reload: () => void;
+}) {
 	if (view.receipt) {
 		return (
 			<SectionMessage appearance="success" title="Customer told">
@@ -50,10 +105,13 @@ function RequestView({ view }: { view: Extract<View, { kind: "request" }> }) {
 	}
 	if (!view.fixes.length) {
 		return (
-			<Text>
-				No fix is linked to this request yet. Link the bug it is waiting on
-				(Relates) and Release Receipts will follow it.
-			</Text>
+			<Stack space="space.200">
+				<Text>
+					No fix is linked to this request yet. Link the bug it is waiting on
+					(Relates) and Release Receipts will follow it.
+				</Text>
+				<Suggestions suggestions={view.suggestions ?? []} onLinked={reload} />
+			</Stack>
 		);
 	}
 	const shipped = view.fixes.filter((f) => f.shippedIn).length;
@@ -81,6 +139,7 @@ function RequestView({ view }: { view: Extract<View, { kind: "request" }> }) {
 					<Text>{f.summary}</Text>
 				</Inline>
 			))}
+			<Suggestions suggestions={view.suggestions ?? []} onLinked={reload} />
 		</Stack>
 	);
 }
@@ -118,14 +177,15 @@ function FixView({ view }: { view: Extract<View, { kind: "fix" }> }) {
 function Panel() {
 	const [view, setView] = useState<View>();
 	const [error, setError] = useState<string>();
-	useEffect(() => {
+	const load = () => {
 		call<View>("getIssueView")
 			.then(setView)
 			.catch((e) => setError(String(e)));
-	}, []);
+	};
+	useEffect(load, []);
 	if (error) return <SectionMessage appearance="error">{error}</SectionMessage>;
 	if (!view) return <Spinner label="Loading" />;
-	if (view.kind === "request") return <RequestView view={view} />;
+	if (view.kind === "request") return <RequestView view={view} reload={load} />;
 	if (view.kind === "fix") return <FixView view={view} />;
 	return <Text>Nothing to show.</Text>;
 }

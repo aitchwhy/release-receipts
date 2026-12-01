@@ -11,6 +11,7 @@ import {
 	sendReceipt,
 } from "./core/service";
 import { loadSampleData, releaseVersion } from "./core/sample";
+import { linkFix, suggestFixes } from "./core/suggest";
 import { DEFAULT_TEMPLATE, unknownPlaceholders } from "./core/template";
 import type { ReleasePlan } from "./core/types";
 
@@ -193,7 +194,12 @@ resolver.define("getIssueView", async ({ context }) => {
 					releaseId: shipped?.id ?? versions[0]?.id,
 				};
 			});
-		return { kind: "request", receipt, fixes };
+		const devProjectKey = (await getConfig()).devProjectKey;
+		const suggestions =
+			!receipt && devProjectKey && !fixes.some((f) => f.shippedIn)
+				? await suggestFixes(client, issueKey, devProjectKey).catch(() => [])
+				: [];
+		return { kind: "request", receipt, fixes, suggestions };
 	}
 
 	const requests = await Promise.all(
@@ -213,6 +219,19 @@ resolver.define("getIssueView", async ({ context }) => {
 		released: !!v.released,
 	}));
 	return { kind: "fix", requests, versions };
+});
+
+resolver.define("linkFix", async ({ payload, context }) => {
+	const issueKey = (context as { extension?: { issue?: { key?: string } } })
+		.extension?.issue?.key;
+	const { fixKey } = payload as { fixKey: string };
+	if (!issueKey) return { ok: false, error: "No request in context." };
+	try {
+		await linkFix(forgeJira("user"), issueKey, fixKey);
+		return { ok: true };
+	} catch (e) {
+		return { ok: false, error: (e as Error).message };
+	}
 });
 
 export const handler = resolver.getDefinitions();
@@ -350,6 +369,22 @@ export async function actionGetRequestReceipt(payload: ActionPayload) {
 	);
 }
 
+export async function actionFindLikelyFixes(payload: ActionPayload) {
+	if (!payload.requestKey) return "Which request? Give its key, for example HELP-12.";
+	const devProjectKey = payload.projectKey || (await getConfig()).devProjectKey;
+	if (!devProjectKey)
+		return "Release Receipts is not set up yet. Open Apps > Release Receipts and pick the projects first.";
+	const suggestions = await suggestFixes(
+		forgeJira("user"),
+		payload.requestKey.trim().toUpperCase(),
+		devProjectKey,
+		5,
+	);
+	return suggestions.length
+		? { requestKey: payload.requestKey, suggestions, note: "Matches are by shared words; a person should confirm before linking." }
+		: { requestKey: payload.requestKey, suggestions: [], note: "No work item with a release looks like this request." };
+}
+
 // ---------------------------------------------------------------- live check (tests only)
 
 interface WebtriggerRequest {
@@ -420,6 +455,11 @@ export async function liveCheck(req: WebtriggerRequest) {
 				);
 				return json(200, res.comments);
 			}
+			case "suggest":
+				return json(
+					200,
+					await suggestFixes(client, String(input.requestKey), String(input.devProjectKey)),
+				);
 			case "projects": {
 				const res = await call<{ values: unknown[] }>(
 					client,
