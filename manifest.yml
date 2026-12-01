@@ -72,6 +72,13 @@ modules:
           type: string
           required: true
           description: Key of the customer request, for example HELP-12.
+  rovo:mcp:
+    - key: release-receipts-mcp
+      name: Release Receipts
+      tools:
+        - list-releases
+        - get-waiting-customers
+        - get-request-receipt
   webtrigger:
     - key: live-check
       function: live-check-fn
