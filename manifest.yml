@@ -129,6 +129,6 @@ permissions:
     - write:servicedesk-request
     - storage:app
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/3c3c4208-829f-4589-ad51-302b62cba294
   runtime:
     name: nodejs24.x

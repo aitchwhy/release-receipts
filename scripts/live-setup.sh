@@ -4,6 +4,7 @@
 # arms the protected live-check web trigger and writes the env file for
 # `pnpm test:live`. Idempotent: rerun after code changes.
 set -euo pipefail
+umask 077
 cd "$(dirname "$0")/.."
 STATE="$HOME/.local/state/agent-work/HANK-308"
 mkdir -p "$STATE"
@@ -12,7 +13,7 @@ forge() { FORGE_DISABLE_ANALYTICS=1 fnm exec --using=24 npx forge "$@"; }
 forge whoami
 SECRET_FILE="$STATE/live-check-secret"
 [ -s "$SECRET_FILE" ] || (umask 077; openssl rand -hex 24 > "$SECRET_FILE")
-forge variables set -e development --encrypt LIVE_CHECK_SECRET "$(cat "$SECRET_FILE")" --non-interactive >/dev/null
+forge variables set -e development --encrypt LIVE_CHECK_SECRET --read-secret-value --non-interactive < "$SECRET_FILE" >/dev/null
 forge deploy -e development --non-interactive
 
 if ! forge install list -e development 2>/dev/null | grep -q "atlassian.net"; then

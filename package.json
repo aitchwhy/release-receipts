@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "commonjs",
   "scripts": {
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
     "test": "vitest run test/unit",
     "test:live": "vitest run test/live",
     "validate": "node scripts/validate-manifest.cjs"
