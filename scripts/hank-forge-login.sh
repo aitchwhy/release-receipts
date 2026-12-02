@@ -1,7 +1,7 @@
 #!/bin/bash
 # Hank's one terminal step (HANK-308). Copy the Atlassian API token first.
-# 1. Logs the Forge CLI in with the token on the clipboard (kept in the macOS
-#    Keychain by the Forge CLI; nothing is printed or written to disk).
+# 1. Logs in using the token on the clipboard. Forge CLI 16 saves the credential
+#    in a local file readable and writable only by its owner (mode 0600).
 # 2. Registers the app under your account. The Forge CLI shows the Atlassian
 #    Developer Terms: read and accept them yourself.
 # 3. Provisions the free Rovo demo site the app is tested on.
