@@ -8,7 +8,7 @@ Jira releases, work items, links and comments, and Jira Service Management reque
 
 ## What it stores
 
-* **App settings** in Forge storage: the two chosen project keys, the reply template and whether release notes are on.
+* **App settings** in Forge storage: the two chosen project keys, the reply template, and whether to leave an internal note when a release ships.
 * **Receipts** as a property on each Jira Service Management request a reply was sent for: release, time, the display name of the person who approved the reply, the comment id and the fix keys. This stays in your Jira site and is deleted with the request.
 * **Comments** it posts on requests: an internal note when a release ships and the reply a person approves.
 
