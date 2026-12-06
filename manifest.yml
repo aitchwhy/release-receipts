@@ -39,7 +39,7 @@ modules:
       name: List releases
       function: act-releases
       actionVerb: GET
-      description: Lists the releases (fix versions) of a Jira project, newest first, with how many customers each one can notify.
+      description: Lists the releases (fix versions) of a Jira project, newest first, with whether each one is released and its date.
       inputs:
         projectKey:
           title: Project key

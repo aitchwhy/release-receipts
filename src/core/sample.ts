@@ -250,6 +250,7 @@ export async function loadSampleData(
 	client: JiraClient,
 	devProjectKey: string,
 	serviceProjectKey: string,
+	releaseDate?: string,
 ): Promise<SampleResult> {
 	const dev = await project(client, devProjectKey);
 	const svc = await project(client, serviceProjectKey);
@@ -262,7 +263,7 @@ export async function loadSampleData(
 
 	const releaseName = await uniqueVersionName(client, dev.key, "4.2.0");
 	const nextName = await uniqueVersionName(client, dev.key, "4.3.0");
-	const today = new Date().toISOString().slice(0, 10);
+	const today = validDate(releaseDate) ?? new Date().toISOString().slice(0, 10);
 	const release = await call<{ id: string; name: string }>(
 		client,
 		"POST",
@@ -339,6 +340,7 @@ export async function loadSampleData(
 export async function releaseVersion(
 	client: JiraClient,
 	versionId: string,
+	releaseDate?: string,
 ): Promise<void> {
 	await call(
 		client,
@@ -346,7 +348,13 @@ export async function releaseVersion(
 		`/rest/api/3/version/${encodeURIComponent(versionId)}`,
 		{
 			released: true,
-			releaseDate: new Date().toISOString().slice(0, 10),
+			releaseDate:
+				validDate(releaseDate) ?? new Date().toISOString().slice(0, 10),
 		},
 	);
+}
+
+/** A YYYY-MM-DD date from the user's browser, or undefined to fall back to UTC today. */
+function validDate(d?: string): string | undefined {
+	return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined;
 }

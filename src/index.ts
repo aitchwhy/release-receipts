@@ -134,21 +134,26 @@ resolver.define("sendReceipt", async ({ payload }) => {
 });
 
 resolver.define("releaseNow", async ({ payload }) => {
-	const { versionId } = payload as { versionId: string };
-	await releaseVersion(forgeJira("user"), versionId);
+	const { versionId, releaseDate } = payload as {
+		versionId: string;
+		releaseDate?: string;
+	};
+	await releaseVersion(forgeJira("user"), versionId, releaseDate);
 	return { ok: true };
 });
 
 resolver.define("loadSampleData", async ({ payload }) => {
-	const { devProjectKey, serviceProjectKey } = payload as {
+	const { devProjectKey, serviceProjectKey, releaseDate } = payload as {
 		devProjectKey: string;
 		serviceProjectKey: string;
+		releaseDate?: string;
 	};
 	try {
 		const result = await loadSampleData(
 			forgeJira("user"),
 			devProjectKey,
 			serviceProjectKey,
+			releaseDate,
 		);
 		await kvs.set("config", {
 			...(await getConfig()),

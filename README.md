@@ -9,6 +9,10 @@ An Atlassian Forge app for Jira and Jira Service Management, built for Codegeist
 * **Issue panel:** on a request, which linked fixes shipped and whether the customer was told; on a bug, which customers wait on it.
 * **Receipts:** every sent reply is stamped on the request as an issue property, so a reply is never sent twice.
 * **Rovo agent:** "Which customers are waiting on 4.2.0?", "Draft the release receipts". Sending stays a human decision.
+* **Already fixed?:** on a request with no linked fix, the panel suggests shipped or planned work items that look like the same problem, and links one in a click.
+* **MCP:** the agent's four read-only actions are also exposed with `rovo:mcp`. [`skills/release-receipts/SKILL.md`](skills/release-receipts/SKILL.md) tells a third-party agent how to use them.
+
+Testing it on your own site: [docs/judges-setup.md](docs/judges-setup.md).
 
 ## Development
 

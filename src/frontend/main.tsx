@@ -28,6 +28,13 @@ import ForgeReconciler, {
 import { call } from "./api";
 import type { PlanEntry, Release, ReleasePlan } from "../core/types";
 
+/** Today in the user's own time zone (YYYY-MM-DD), the date Jira's Release button would use. */
+function localToday(): string {
+	const d = new Date();
+	const pad = (n: number) => String(n).padStart(2, "0");
+	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 interface Project {
 	key: string;
 	name: string;
@@ -255,7 +262,7 @@ function ReleaseView({ setup }: { setup: Setup }) {
 	async function releaseNow() {
 		if (!versionId) return;
 		setReleasing(true);
-		await call("releaseNow", { versionId });
+		await call("releaseNow", { versionId, releaseDate: localToday() });
 		const list = await call<Release[]>("listReleases", { projectKey });
 		setReleases(list);
 		setReleasing(false);
@@ -317,7 +324,14 @@ function ReleaseView({ setup }: { setup: Setup }) {
 					)}
 					<Inline space="space.200" shouldWrap>
 						<Stat label="ready to tell" value={plan.counts.ready} />
-						<Stat label="waiting on another fix" value={plan.counts.waiting} />
+						<Stat
+							label={
+								plan.release.released
+									? "waiting on another fix"
+									: "waiting for this release"
+							}
+							value={plan.counts.waiting}
+						/>
 						<Stat label="already told" value={plan.counts.notified} />
 						<Stat
 							label={`of ${plan.totalFixes} fixes have no customer`}
@@ -404,7 +418,11 @@ function SettingsView({
 				fixes: string[];
 				requests: string[];
 			};
-		}>("loadSampleData", { devProjectKey: dev, serviceProjectKey: svc });
+		}>("loadSampleData", {
+			devProjectKey: dev,
+			serviceProjectKey: svc,
+			releaseDate: localToday(),
+		});
 		setSeeding(false);
 		if (res.ok && res.result) {
 			setMessage({
@@ -545,7 +563,6 @@ function App() {
 	return (
 		<Stack space="space.300">
 			<Stack space="space.100">
-				<Heading size="xlarge">Release Receipts</Heading>
 				<Text>
 					When a fix ships, tell every customer who reported it. Nobody is told
 					"fixed" until all of their fixes are out.
