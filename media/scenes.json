@@ -1,52 +1,288 @@
 [
   {
     "id": "scene-01",
-    "screen": "Title card: \"Release Receipts. When a fix ships, draft a reply to every customer who reported it.\"",
-    "narration": "A customer reports a bug. Support links it to engineering and says \"we're on it\". Weeks later the fix ships. Unless someone in support checks the release, the customer never hears about it."
+    "screen": "Releases tab: release 4.2.0 is unreleased and four customers are waiting.",
+    "frames": [
+      {
+        "src": "frames/scene-01-1.png",
+        "w": 1
+      }
+    ],
+    "lines": [
+      "Release Receipts is for support teams on Jira Service Management.",
+      "When a fix ships, the customer who reported it hears nothing unless someone checks the release."
+    ]
   },
   {
     "id": "scene-02",
-    "screen": "Jira: a bug with two linked customer requests; the JSM queue with an old, waiting request.",
-    "narration": "The context is already in Jira. The release knows which bugs it fixed. The bugs are linked to the requests that reported them. What is missing is the reply at the moment the release ships: one a person approves, held while any fix is still pending, and recorded so nobody is told twice."
+    "screen": "Click Release 4.2.0 now: three replies ready, one held because its second fix ships in 4.3.0.",
+    "frames": [
+      {
+        "src": "frames/scene-02-1.png",
+        "w": 0.8,
+        "box": [
+          0.054,
+          0.358,
+          0.088,
+          0.04
+        ]
+      },
+      {
+        "src": "frames/scene-02-2.png",
+        "w": 0.3,
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "src": "frames/scene-02-3.png",
+        "w": 1.6,
+        "at": [
+          1,
+          0.9
+        ]
+      },
+      {
+        "src": "frames/scene-02-4.png",
+        "w": 2.2,
+        "at": [
+          2,
+          0
+        ]
+      }
+    ],
+    "lines": [
+      "Here, four customers are waiting on release 4.2.0, so every reply is on hold.",
+      "Release it, and three replies are drafted and ready.",
+      "The fourth customer is held, because one of their two fixes ships in 4.3.0.",
+      "Telling them it is fixed now would be half true."
+    ]
   },
   {
     "id": "scene-03",
-    "screen": "Text: \"For support teams on Jira Service Management.\"",
-    "narration": "Release Receipts is for support teams who work next to a Jira project where developers ship fixes."
+    "screen": "Settings: pick the two projects, save, load sample data.",
+    "frames": [
+      {
+        "src": "frames/scene-03-1.png",
+        "w": 1
+      },
+      {
+        "src": "frames/scene-03-2.png",
+        "w": 1,
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "src": "frames/scene-03-3.png",
+        "w": 1,
+        "at": [
+          1,
+          3.0
+        ]
+      },
+      {
+        "src": "frames/scene-03-4.png",
+        "w": 1,
+        "at": [
+          1,
+          5.5
+        ]
+      },
+      {
+        "src": "frames/scene-03-5.png",
+        "w": 0.8,
+        "box": [
+          0.433,
+          0.886,
+          0.161,
+          0.039
+        ],
+        "at": [
+          2,
+          0
+        ]
+      },
+      {
+        "src": "frames/scene-03-6.png",
+        "w": 1.6,
+        "at": [
+          2,
+          2.5
+        ]
+      }
+    ],
+    "lines": [
+      "Setup is one screen.",
+      "Pick the project where developers ship fixes, and the service project where customers report problems.",
+      "For this demo, one click loads sample releases, fixes and customer requests."
+    ]
   },
   {
     "id": "scene-04",
-    "screen": "Apps > Release Receipts, Settings: pick the two projects, click Load sample data, success message.",
-    "narration": "Setup takes one screen. Pick where fixes ship and where customers report problems. For this demo, one click creates two releases, five work items and five customer requests."
+    "screen": "Edit one line of a drafted reply and send it; counts change to 2 ready, 1 told.",
+    "frames": [
+      {
+        "src": "frames/scene-04-1.png",
+        "w": 1.2
+      },
+      {
+        "src": "frames/scene-04-2.png",
+        "w": 1.5,
+        "box": [
+          0.031,
+          0.684,
+          0.06,
+          0.04
+        ],
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "src": "frames/scene-04-3.png",
+        "w": 1.2,
+        "at": [
+          2,
+          0
+        ]
+      }
+    ],
+    "lines": [
+      "Each reply is drafted from the team's template: the customer's name, their request, the release, the date and what changed.",
+      "The agent can edit it, then sends it.",
+      "The counts update: one customer told, two still ready."
+    ]
   },
   {
     "id": "scene-05",
-    "screen": "Releases tab, 4.2.0 unreleased: four customers, all Waiting for this release; warning banner.",
-    "narration": "Release 4.2.0 is not out yet, so every reply is on hold. Nobody gets told \"fixed\" before the fix is live."
+    "screen": "The request in Jira Service Management: the reply, the internal note and the receipt panel.",
+    "frames": [
+      {
+        "src": "frames/scene-05-1.png",
+        "w": 1
+      },
+      {
+        "src": "frames/scene-05-2.png",
+        "w": 2.2,
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "src": "frames/scene-05-3.png",
+        "w": 1.6,
+        "at": [
+          2,
+          0
+        ]
+      }
+    ],
+    "lines": [
+      "On the request, the customer sees the reply as a comment.",
+      "Below it is the internal note the release left, telling the agent a reply was ready. Customers never see that note.",
+      "The Release Receipts panel records who told the customer and when, so nobody is told twice."
+    ]
   },
   {
     "id": "scene-06",
-    "screen": "Click \"Release 4.2.0 now\". Counts change: 3 ready, 1 waiting. Zoom on the waiting card: one fix shipped, one planned for 4.3.0.",
-    "narration": "Release it, and three customers are ready to tell. The fourth reported a problem with two causes. One fix shipped, the other lands in 4.3.0, so Release Receipts holds that reply. Telling them \"fixed\" now would be half true."
+    "screen": "A request with no linked fix: Already fixed? suggests a shipped work item; Link this fix.",
+    "frames": [
+      {
+        "src": "frames/scene-06-1.png",
+        "w": 2.4,
+        "box": [
+          0.262,
+          0.708,
+          0.058,
+          0.034
+        ]
+      },
+      {
+        "src": "frames/scene-06-2.png",
+        "w": 1.6,
+        "at": [
+          2,
+          0
+        ]
+      }
+    ],
+    "lines": [
+      "Some requests are never linked to a fix.",
+      "For those, the panel suggests work items that look like the same problem and already have a release.",
+      "One click links the fix, and the reply is ready."
+    ]
   },
   {
     "id": "scene-07",
-    "screen": "Open a ready request in JSM: internal note from Release Receipts.",
-    "narration": "The release event also leaves an internal note on each request that just became ready, so the agent sees it on the request. Customers never see that note."
+    "screen": "Rovo chat with the Release Receipts agent.",
+    "frames": [
+      {
+        "src": "frames/scene-07-1.png",
+        "w": 1,
+        "mask": [
+          [
+            0.784,
+            0.92,
+            0.056,
+            0.032
+          ]
+        ]
+      },
+      {
+        "src": "frames/scene-07-2.png",
+        "w": 0.8,
+        "mask": [
+          [
+            0.784,
+            0.92,
+            0.056,
+            0.032
+          ]
+        ],
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "src": "frames/scene-07-3.png",
+        "w": 2.6,
+        "mask": [
+          [
+            0.784,
+            0.92,
+            0.056,
+            0.032
+          ]
+        ],
+        "at": [
+          1,
+          2.0
+        ]
+      }
+    ],
+    "lines": [
+      "The same plan is available in Rovo.",
+      "Ask the Release Receipts agent who is waiting on a release, and it answers from the app's own actions.",
+      "Sending stays a human step.",
+      "MCP clients get the same four read-only tools, with a skill file that explains them."
+    ]
   },
   {
     "id": "scene-08",
-    "screen": "Back in the app: edit one line of a draft, click Send reply; card moves to Told. Open the request: customer-visible comment, status Resolved, issue panel shows the receipt.",
-    "narration": "Each reply is drafted from the team's template: the customer's name, their problem, the release, the date and what changed. The agent edits it if they want and sends. The request is resolved and stamped with a receipt, and a request already told is not told again."
-  },
-  {
-    "id": "scene-09",
-    "screen": "Rovo chat with the Release Receipts agent: \"Which customers are waiting on 4.2.0?\" then \"Draft the receipts\".",
-    "narration": "The same plan is available in Rovo. Ask which customers are waiting on a release, or have it draft the replies. Sending stays a human decision. The same actions are available to MCP clients too."
-  },
-  {
-    "id": "scene-10",
-    "screen": "End card: \"Release Receipts. Built on Forge for Jira, Jira Service Management and Rovo.\"",
-    "narration": "When a fix ships, the customers who reported it hear about it. Release Receipts."
+    "screen": "End card.",
+    "card": [
+      "Release Receipts",
+      "When a fix ships, tell every customer who reported it.",
+      "Built on Forge for Jira, Jira Service Management and Rovo."
+    ],
+    "lines": [
+      "When a fix ships, the customers who reported it hear about it. Release Receipts."
+    ]
   }
 ]

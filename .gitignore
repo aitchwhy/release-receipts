@@ -4,3 +4,5 @@ node_modules/
 dist/
 media/raw/
 media/build/
+media/rec/
+media/shots/
