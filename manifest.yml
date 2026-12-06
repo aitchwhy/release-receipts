@@ -132,3 +132,7 @@ app:
   id: ari:cloud:ecosystem::app/3c3c4208-829f-4589-ad51-302b62cba294
   runtime:
     name: nodejs24.x
+  rovo:
+    tag: receipts
+    description: Finds the customers waiting on a Jira release and drafts replies telling them their fix shipped.
+    keywords: ["release","customer-reply","support","jsm"]
