@@ -66,3 +66,15 @@ describe("adfToText", () => {
 		).toBe("Hello world");
 	});
 });
+
+describe("rankSimilar ties", () => {
+	it("puts the newer of two identical work items first", () => {
+		const text = "Add a dark mode to the order history page";
+		const ranked = rankSimilar("order history too bright at night, dark mode", [
+			{ key: "SHOP-9", text },
+			{ key: "SHOP-12", text },
+			{ key: "SHOP-3", text: "Fix checkout rounding" },
+		]);
+		expect(ranked.map((m) => m.key).slice(0, 2)).toEqual(["SHOP-12", "SHOP-9"]);
+	});
+});

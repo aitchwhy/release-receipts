@@ -98,8 +98,14 @@ export function rankSimilar(
 			});
 	}
 	return matches
-		.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key))
+		.sort((a, b) => b.score - a.score || newerFirst(a.key, b.key))
 		.slice(0, limit);
+}
+
+/** Equal scores: the newer work item (higher number in its key) first. */
+function newerFirst(a: string, b: string): number {
+	const num = (k: string) => Number(k.split("-").pop()) || 0;
+	return num(b) - num(a) || a.localeCompare(b);
 }
 
 /** Flatten Atlassian Document Format (or a plain string) to text. */
