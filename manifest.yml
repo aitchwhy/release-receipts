@@ -24,7 +24,9 @@ modules:
     - key: release-receipts-agent
       name: Release Receipts
       description: Finds the customers waiting on a Jira release and drafts the replies that tell them their fix shipped.
+      icon: resource:assets;icon.svg
       prompt: resource:agent-prompt;prompt.md
+      followUpPrompt: Suggest the next step for a support agent working through a release, such as drafting the replies, checking a request nobody linked, or sending one ready reply after they read it.
       conversationStarters:
         - Which customers are waiting on the latest release?
         - Draft the release receipts for the latest release
@@ -34,6 +36,7 @@ modules:
         - get-waiting-customers
         - get-request-receipt
         - find-likely-fixes
+        - send-release-receipt
   action:
     - key: list-releases
       name: List releases
@@ -84,6 +87,37 @@ modules:
           type: string
           required: true
           description: Key of the customer request, for example HELP-12.
+    - key: send-release-receipt
+      name: Send release receipt
+      function: act-send
+      actionVerb: CREATE
+      description: Posts the reply telling a customer their fix shipped as a customer-visible comment and stamps a receipt. Only when every fix shipped; never twice. Call only after the user read the reply and confirmed.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: Key of the customer request, for example HELP-12.
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release name (for example 4.2.0) or its version id.
+        reply:
+          title: Reply
+          type: string
+          required: false
+          description: The reply text the user approved. Leave empty to send the drafted reply unchanged.
+        resolve:
+          title: Resolve the request
+          type: boolean
+          required: false
+          description: Also move the request to done when its workflow allows that in one step.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Key of the Jira project that owns the release. Leave empty to use the project set up in Release Receipts.
   rovo:mcp:
     - key: release-receipts-mcp
       name: Release Receipts
@@ -92,6 +126,7 @@ modules:
         - get-waiting-customers
         - get-request-receipt
         - find-likely-fixes
+        - send-release-receipt
   webtrigger:
     - key: live-check
       function: live-check-fn
@@ -108,6 +143,8 @@ modules:
       handler: index.actionGetRequestReceipt
     - key: act-likely-fixes
       handler: index.actionFindLikelyFixes
+    - key: act-send
+      handler: index.actionSendReleaseReceipt
     - key: live-check-fn
       handler: index.liveCheck
 resources:

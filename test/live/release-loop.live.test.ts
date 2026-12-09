@@ -152,6 +152,53 @@ describe.skipIf(!configured)("release loop on the live site", () => {
 		});
 		expect(plan.counts).toEqual({ ready: 2, waiting: 1, notified: 1 });
 	}, 120_000);
+	it("finds the unlinked request that may also be waiting on the release", async () => {
+		const matches = await op<{ requestKey: string; fixKey: string }[]>({
+			op: "unlinked",
+			versionId: seed.release.id,
+			devProjectKey: DEV,
+			serviceProjectKey: SVC,
+		});
+		expect(matches).toContainEqual(
+			expect.objectContaining({
+				requestKey: seed.requests[4],
+				fixKey: seed.fixes[4],
+			}),
+		);
+		for (const linked of seed.requests.slice(0, 4))
+			expect(matches.map((m) => m.requestKey)).not.toContain(linked);
+	}, 60_000);
+
+	it("the agent's send action refuses a half-fixed request and sends a ready one once", async () => {
+		const held = await op<{ sent: boolean; reason?: string }>({
+			op: "sendReady",
+			requestKey: seed.requests[3],
+			versionId: seed.release.id,
+		});
+		expect(held.sent).toBe(false);
+		expect(held.reason).toContain(seed.fixes[3]);
+
+		const first = await op<{ sent: boolean; replySent?: string }>({
+			op: "sendReady",
+			requestKey: seed.requests[1],
+			versionId: seed.release.id,
+		});
+		expect(first.sent).toBe(true);
+		expect(first.replySent).toContain(seed.release.name);
+
+		const again = await op<{ sent: boolean; reason?: string }>({
+			op: "sendReady",
+			requestKey: seed.requests[1],
+			versionId: seed.release.id,
+		});
+		expect(again.sent).toBe(false);
+		const plan = await op<ReleasePlan>({
+			op: "plan",
+			versionId: seed.release.id,
+		});
+		expect(plan.counts).toEqual({ ready: 1, waiting: 1, notified: 2 });
+	}, 120_000);
+
 	it("suggests the shipped or planned fix for an unlinked request", async () => {
 		const suggestions = await op<{ key: string; shared: string[] }[]>({
 			op: "suggest",

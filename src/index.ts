@@ -13,6 +13,7 @@ import {
 } from "./core/service";
 import { loadSampleData, releaseVersion } from "./core/sample";
 import { linkFix, suggestFixes } from "./core/suggest";
+import { findUnlinkedWaiting } from "./core/unlinked";
 import { DEFAULT_TEMPLATE, unknownPlaceholders } from "./core/template";
 import type { ReleasePlan } from "./core/types";
 
@@ -235,6 +236,32 @@ resolver.define("linkFix", async ({ payload, context }) => {
 	}
 });
 
+/** Releases tab: open requests nobody linked that look like a fix in this release. */
+resolver.define("getUnlinked", async ({ payload }) => {
+	const { versionId } = payload as { versionId: string };
+	const { devProjectKey, serviceProjectKey } = await getConfig();
+	if (!devProjectKey || !serviceProjectKey) return [];
+	return findUnlinkedWaiting(
+		forgeJira("user"),
+		versionId,
+		devProjectKey,
+		serviceProjectKey,
+	);
+});
+
+resolver.define("linkRequest", async ({ payload }) => {
+	const { requestKey, fixKey } = payload as {
+		requestKey: string;
+		fixKey: string;
+	};
+	try {
+		await linkFix(forgeJira("user"), requestKey, fixKey);
+		return { ok: true };
+	} catch (e) {
+		return { ok: false, error: (e as Error).message };
+	}
+});
+
 export const handler = resolver.getDefinitions();
 export { handler as resolver };
 
@@ -289,6 +316,8 @@ interface ActionPayload {
 	projectKey?: string;
 	release?: string;
 	requestKey?: string;
+	reply?: string;
+	resolve?: boolean;
 }
 
 export async function actionListReleases(payload: ActionPayload) {
@@ -348,8 +377,102 @@ export async function actionGetWaitingCustomers(payload: ActionPayload) {
 				: null,
 			draftReply: e.draft ?? null,
 		})),
-		note: "Replies are sent only after a person approves them in Apps > Release Receipts.",
+		mayAlsoBeWaiting: await unlinkedFor(client, versionId, payload.projectKey),
+		note: "A reply is sent only when a person approves it: in Apps > Release Receipts, or by confirming the send-release-receipt action. mayAlsoBeWaiting lists open requests nobody linked whose words match a fix in this release; a person should check and link them first.",
 	};
+}
+
+async function unlinkedFor(
+	client: JiraClient,
+	versionId: string,
+	projectKey?: string,
+) {
+	const config = await getConfig();
+	const dev = projectKey || config.devProjectKey;
+	if (!dev || !config.serviceProjectKey) return [];
+	return findUnlinkedWaiting(client, versionId, dev, config.serviceProjectKey)
+		.then((ms) =>
+			ms.map((m) => ({
+				request: m.requestKey,
+				summary: m.requestSummary,
+				customer: m.reporterName,
+				looksLike: `${m.fixKey} ${m.fixSummary}`,
+				sharedWords: m.shared,
+			})),
+		)
+		.catch(() => []);
+}
+
+/**
+ * Send one release receipt from Rovo. Rovo shows the action and its inputs and
+ * asks the user to confirm before it runs, so a person still approves every
+ * reply. Only a request that is ready (every fix shipped) can be told.
+ */
+export async function actionSendReleaseReceipt(payload: ActionPayload) {
+	if (!payload.requestKey || !payload.release)
+		return "Give the request key and the release, for example HELP-12 and 4.2.0.";
+	const client = forgeJira("user");
+	return sendReadyReceipt(client, await myName(client), payload);
+}
+
+/** Send one ready receipt; refuses requests that are waiting or already told. */
+async function sendReadyReceipt(
+	client: JiraClient,
+	agentName: string,
+	payload: ActionPayload,
+) {
+	const requestKey = String(payload.requestKey).trim().toUpperCase();
+	const versionId = await resolveVersionId(
+		client,
+		String(payload.release),
+		payload.projectKey,
+	);
+	const config = await getConfig();
+	const plan = await loadReleasePlan(client, versionId, {
+		agentName,
+		template: config.template,
+	});
+	const entry = plan.entries.find((e) => e.request.key === requestKey);
+	if (!entry)
+		return {
+			sent: false,
+			reason: `${requestKey} is not linked to a fix in ${plan.release.name}.`,
+		};
+	if (entry.state === "notified")
+		return {
+			sent: false,
+			reason: "Already told; nothing was sent again.",
+			receipt: entry.receipt,
+		};
+	if (entry.state !== "ready")
+		return {
+			sent: false,
+			reason: `Not every fix has shipped. Still pending: ${entry.pending
+				.map(
+					(f) =>
+						`${f.key} (${f.fixVersions.map((v) => v.name).join(", ") || "no release yet"})`,
+				)
+				.join("; ")}.`,
+		};
+	const body = payload.reply?.trim() || entry.draft || "";
+	try {
+		const res = await sendReceipt(client, {
+			requestKey,
+			versionId,
+			body,
+			sentBy: agentName,
+			resolve: payload.resolve ?? false,
+		});
+		return {
+			sent: !res.alreadySent,
+			alreadySent: res.alreadySent,
+			resolved: res.resolved ?? false,
+			receipt: res.receipt,
+			replySent: res.alreadySent ? undefined : body,
+		};
+	} catch (e) {
+		return { sent: false, reason: (e as Error).message };
+	}
 }
 
 export async function actionGetRequestReceipt(payload: ActionPayload) {
@@ -463,6 +586,32 @@ export async function liveCheck(req: WebtriggerRequest) {
 				);
 				return json(200, res.comments);
 			}
+			case "configure":
+				await kvs.set("config", {
+					...(await getConfig()),
+					devProjectKey: String(input.devProjectKey),
+					serviceProjectKey: String(input.serviceProjectKey),
+				});
+				return json(200, await getConfig());
+			case "unlinked":
+				return json(
+					200,
+					await findUnlinkedWaiting(
+						client,
+						String(input.versionId),
+						String(input.devProjectKey),
+						String(input.serviceProjectKey),
+					),
+				);
+			case "sendReady":
+				return json(
+					200,
+					await sendReadyReceipt(client, "Live Check", {
+						requestKey: String(input.requestKey),
+						release: String(input.versionId),
+						reply: input.reply ? String(input.reply) : undefined,
+					}),
+				);
 			case "suggest":
 				return json(
 					200,

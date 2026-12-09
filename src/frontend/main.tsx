@@ -225,6 +225,89 @@ function EntryCard({
 	);
 }
 
+interface UnlinkedMatch {
+	requestKey: string;
+	requestSummary: string;
+	reporterName: string;
+	fixKey: string;
+	fixSummary: string;
+	shared: string[];
+}
+
+/** Open requests nobody linked that look like a fix in this release: one click links them. */
+function MayAlsoBeWaiting({
+	versionId,
+	reloadKey,
+	onLinked,
+}: {
+	versionId: string;
+	reloadKey: number;
+	onLinked: () => void;
+}) {
+	const [matches, setMatches] = useState<UnlinkedMatch[]>();
+	const [linking, setLinking] = useState<string>();
+	const [error, setError] = useState<string>();
+
+	useEffect(() => {
+		setMatches(undefined);
+		call<UnlinkedMatch[]>("getUnlinked", { versionId })
+			.then(setMatches)
+			.catch(() => setMatches([]));
+	}, [versionId, reloadKey]);
+
+	async function link(m: UnlinkedMatch) {
+		setLinking(m.requestKey);
+		setError(undefined);
+		const res = await call<{ ok: boolean; error?: string }>("linkRequest", {
+			requestKey: m.requestKey,
+			fixKey: m.fixKey,
+		});
+		setLinking(undefined);
+		if (res.ok) onLinked();
+		else setError(res.error ?? "Could not link.");
+	}
+
+	if (!matches) return <Spinner label="Looking for unlinked requests" />;
+	if (!matches.length) return null;
+	return (
+		<Stack space="space.150">
+			<Heading size="small">
+				{`May also be waiting: ${matches.length} open request${matches.length === 1 ? "" : "s"} nobody linked`}
+			</Heading>
+			<Text>
+				These requests have no linked fix, but their words match a fix in this
+				release. Check, then link: the customer joins this release's list.
+			</Text>
+			{matches.map((m) => (
+				<Box key={m.requestKey} xcss={card}>
+					<Stack space="space.100">
+						<Inline space="space.100" alignBlock="center">
+							<Link href={`/browse/${m.requestKey}`} openNewTab>
+								{m.requestKey}
+							</Link>
+							<Strong>{m.requestSummary}</Strong>
+						</Inline>
+						<Text>
+							Customer: <Strong>{m.reporterName || "unknown"}</Strong> · Looks
+							like {m.fixKey} {m.fixSummary} (shared words:{" "}
+							{m.shared.slice(0, 5).join(", ")})
+						</Text>
+						<Box>
+							<LoadingButton
+								isLoading={linking === m.requestKey}
+								onClick={() => link(m)}
+							>
+								{`Link to ${m.fixKey}`}
+							</LoadingButton>
+						</Box>
+					</Stack>
+				</Box>
+			))}
+			{error && <SectionMessage appearance="error">{error}</SectionMessage>}
+		</Stack>
+	);
+}
+
 function ReleaseView({ setup }: { setup: Setup }) {
 	const projectKey = setup.config.devProjectKey!;
 	const [releases, setReleases] = useState<Release[]>();
@@ -233,6 +316,7 @@ function ReleaseView({ setup }: { setup: Setup }) {
 	const [loading, setLoading] = useState(false);
 	const [releasing, setReleasing] = useState(false);
 	const [error, setError] = useState<string>();
+	const [reloadKey, setReloadKey] = useState(0);
 
 	useEffect(() => {
 		call<Release[]>("listReleases", { projectKey })
@@ -249,6 +333,7 @@ function ReleaseView({ setup }: { setup: Setup }) {
 		setError(undefined);
 		try {
 			setPlan(await call<ReleasePlan>("getPlan", { versionId: id }));
+			setReloadKey((k) => k + 1);
 		} catch (e) {
 			setError(String(e));
 		}
@@ -353,6 +438,11 @@ function ReleaseView({ setup }: { setup: Setup }) {
 							/>
 						))
 					)}
+					<MayAlsoBeWaiting
+						versionId={plan.release.id}
+						reloadKey={reloadKey}
+						onLinked={() => loadPlan(plan.release.id)}
+					/>
 				</Stack>
 			)}
 		</Stack>
