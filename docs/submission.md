@@ -8,7 +8,7 @@ Release Receipts
 
 ## Elevator pitch (tagline)
 
-When a fix ships, tell every customer who reported it, only once all of their fixes are out, and find the customers nobody linked.
+When a Jira release ships a fix, draft a reply to every customer linked to it, hold it until all their fixes are out, and find the requests nobody linked.
 
 ## Category
 
@@ -33,13 +33,14 @@ Tick both if the form allows more than one (the rules allow entering several; an
 
 * **Install:** the installation link (production version 2.1.0). It needs a site with Jira and Jira Service Management; the Codegeist demo sites have both. No API keys and no outside services: the app is eligible for Runs on Atlassian.
 * **Try it in about 5 minutes:** pick two projects, click **Load sample data**, release 4.2.0. The testing instructions list each step and the numbers you should see (3 ready to tell, 1 waiting on another fix, then 1 told).
-* **Forge in use:** UI Kit global page and issue panel, a product event trigger on version release, Forge storage, a Rovo agent with five actions, and the same actions over `rovo:mcp`.
 
 ### Inspiration
 
 A customer reports a bug. Support links the request to the engineering work item and says "we're on it". Weeks later the fix ships in a Jira release, and the customer hears nothing, because nobody in support was watching that release. Sometimes nobody linked the request at all, so nobody could have known.
 
-Jira already holds what is needed: the release knows which bugs it fixed, and the bugs are linked to the requests that reported them. Release Receipts uses that to close the loop with every customer, at the moment the fix actually ships.
+Support teams keep asking how to do this on the Atlassian Community ([1](https://community.atlassian.com/forums/discussion/2179451/how-do-you-notify-customers-when-fixes-are-released-or-deployed), [2](https://community.atlassian.com/forums/discussion/3030591/how-to-get-automatic-message-to-customer-when-linked-work-will-get-status-released), [3](https://community.atlassian.com/forums/discussion/2751106/comment-on-linked-issues-not-the-issues-in-the-release-when-a-version-is-released)), and the answers are chains of Automation rules.
+
+Jira already holds what is needed: the release knows which bugs it fixed, and the bugs are linked to the requests that reported them. Release Receipts uses that to draft each linked customer's reply when the release ships, and holds it until all their fixes are out.
 
 ### What it does
 
@@ -59,7 +60,7 @@ Release Receipts connects a Jira project where developers ship fixes with a Jira
 
 ### How it differs
 
-* **From a Jira Automation rule.** A rule can comment on linked issues when a version is released. It does not check whether the customer still waits on a second fix, it does not let a support agent read and edit the reply first, it keeps no receipt of who was told, and it cannot find the requests nobody linked.
+* **From a Jira Automation rule.** A rule that comments on linked issues when a version is released does not, on its own, check whether the customer still waits on a second fix, let a support agent edit the reply first, keep a receipt of who was told, or find requests nobody linked.
 * **From replying when the bug is resolved.** A resolved bug is not a shipped fix. Release Receipts acts on the release, so "fixed" means the customer can have it.
 * **From release notes.** Release notes broadcast to everyone. A release receipt goes to the person who asked, about their own request, once.
 
@@ -69,21 +70,21 @@ Release Receipts connects a Jira project where developers ship fixes with a Jira
 * Jira and Jira Service Management REST APIs: JQL search, versions, issue links, comments with the `sd.public.comment` property, transitions, and issue properties that hold the receipts.
 * A product event trigger on `avi:jira:released:version`.
 * Rovo: `rovo:agent` with five `action` modules (four `GET`, one `CREATE`), and the same actions in `rovo:mcp`.
-* Forge storage for team settings (projects, reply template, whether to leave internal notes). No egress: eligible for Runs on Atlassian.
+* Forge storage for team settings (projects, reply template, whether to leave internal notes). No egress.
 * "Already fixed?" and "May also be waiting" use TF-IDF over word stems. They have no per-call cost, they show why they matched, and they need no AI service.
 * The planning logic is one pure function with unit tests. All Jira access goes through one small client.
-* End-to-end tests run the deployed app inside Forge against a real site: create the sample data, hold replies while the release is unreleased, release the version, wait for the real release event to leave its notes, send a reply, check that a second send does not post again, find the unlinked request, and check that the agent's send action refuses a half-fixed request.
+* End-to-end tests call a protected web trigger in the deployed development app, which runs the same code inside Forge against a real site: create the sample data, hold replies while the release is unreleased, release the version, wait for the real release event to leave its notes, send a reply, check that a second send does not post again, find the unlinked request, and check that the send action's code refuses a half-fixed request.
 
 ### Challenges we ran into
 
 * **Partial fixes.** A request can be linked to several bugs that ship in different releases. Telling that customer "fixed" after the first one is wrong. The planner looks at every fix a request waits on, inside and outside the release, before it calls the request ready.
-* **Not twice.** Several agents, or an agent and Rovo, may act on the same release. The receipt is stored on the request itself, where the page, the panel and the Rovo agent all read it, and each send checks it before posting.
+* **Not twice.** Several support agents, or a support agent and the Rovo agent, may act on the same release. The receipt is stored on the request itself, where the page, the panel and the Rovo agent all read it, and each send checks it first, so a second send is refused.
 * **Requests nobody linked.** A customer whose request was never linked would never be told. Matching the request's words against the release's fixes finds them, and a person confirms the link.
 * **Dates.** A release published in the evening in New York is already the next day in UTC. When you release from the page, it sends your local date, so the reply says the date the team saw.
 
 ### Accomplishments that we're proud of
 
-* The end-to-end test runs the real loop on a real site and checks the counts at each step: 0 ready and 4 waiting before the release, 3 ready and 1 waiting after it, 2 ready and 1 told after one send, and a second send does not post again. 9 live checks and 15 unit tests.
+* The end-to-end test drives the deployed development app through the whole loop on a real site and checks the counts at each step: 0 ready and 4 waiting before the release, 3 ready and 1 waiting after it, 2 ready and 1 told after one send, and a second send does not post again. 9 live checks and 15 unit tests.
 * A judge with a demo site can try the whole loop from the installation link and the sample data.
 
 ### What we learned

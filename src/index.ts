@@ -404,9 +404,9 @@ async function unlinkedFor(
 }
 
 /**
- * Send one release receipt from Rovo. Rovo shows the action and its inputs and
- * asks the user to confirm before it runs, so a person still approves every
- * reply. Only a request that is ready (every fix shipped) can be told.
+ * Send one release receipt from Rovo or an MCP client. The agent's instructions
+ * require it to show the reply and get the user's yes first. Only a request that
+ * is ready (every fix shipped) can be told, and a request already told is refused.
  */
 export async function actionSendReleaseReceipt(payload: ActionPayload) {
 	if (!payload.requestKey || !payload.release)

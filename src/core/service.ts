@@ -280,8 +280,8 @@ export interface SendResult {
 
 /**
  * Post the approved reply as a public comment on the customer request and stamp
- * the receipt on it. Re-checks the receipt first, so two agents approving the
- * same request never send twice.
+ * the receipt on it. Re-checks the receipt first, so a second send for the same
+ * request is refused.
  */
 export async function sendReceipt(
 	client: JiraClient,
