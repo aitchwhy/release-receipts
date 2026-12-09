@@ -14,7 +14,7 @@ forge whoami
 SECRET_FILE="$STATE/live-check-secret"
 [ -s "$SECRET_FILE" ] || (umask 077; openssl rand -hex 24 > "$SECRET_FILE")
 forge variables set -e development --encrypt LIVE_CHECK_SECRET --read-secret-value --non-interactive < "$SECRET_FILE" >/dev/null
-forge deploy -e development --non-interactive
+bash scripts/with-live-check.sh env FORGE_DISABLE_ANALYTICS=1 fnm exec --using=24 npx forge deploy -e development --non-interactive
 
 if ! forge install list -e development 2>/dev/null | grep -q "atlassian.net"; then
   forge install --demo-site -p Jira -e development --confirm-scopes --non-interactive
