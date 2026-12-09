@@ -127,9 +127,6 @@ modules:
         - get-request-receipt
         - find-likely-fixes
         - send-release-receipt
-  webtrigger:
-    - key: live-check
-      function: live-check-fn
   function:
     - key: resolver
       handler: index.resolver
@@ -145,8 +142,6 @@ modules:
       handler: index.actionFindLikelyFixes
     - key: act-send
       handler: index.actionSendReleaseReceipt
-    - key: live-check-fn
-      handler: index.liveCheck
 resources:
   - key: main
     path: src/frontend/main.tsx
